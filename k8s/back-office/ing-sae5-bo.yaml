@@ -1,0 +1,23 @@
+# ing-sae5-api.yaml
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ing-sae5-bo
+  namespace: ns-sae5-x12
+  annotations:
+    nginx.ingress.kubernetes.io/rewrite-target: /
+
+spec:
+  ingressClassName: nginx
+  rules:
+  - host: ns-sae-x12-back-office.labs.iut-larochelle.fr
+    http:
+      paths:
+      - pathType: Prefix
+        path: "/"
+        backend:
+          service:
+            port:
+              number: 80
+            name: svc-sae5-bo

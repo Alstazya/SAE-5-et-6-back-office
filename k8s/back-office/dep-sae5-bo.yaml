@@ -1,0 +1,30 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dep-sae5-bo
+  namespace: ns-sae5-x12
+spec:
+  selector:
+    matchLabels:
+      app: dep-sae5-bo
+  template:
+    metadata:
+      labels:
+        app: dep-sae5-bo
+    spec:
+      containers:
+      - name: dep-sae5-bo
+        image: forge-registry.iut-larochelle.fr/ns-sae5-x12/back-office:$CI_COMMIT_SHA
+        lifecycle:
+          postStart:
+            exec:
+              command: ["/bin/sh", "-c", ""]
+        env: # Adding env variables
+        - name: DATABASE_URL
+          value: $DATABASE_URL_PROD
+        - name: APP_SECRET
+          value: $APP_SECRET
+        - name: APP_ENV
+          value: prod
+        ports:
+        - containerPort: 80
