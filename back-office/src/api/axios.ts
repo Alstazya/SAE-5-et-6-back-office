@@ -2,7 +2,7 @@ import axios from 'axios';
 import { useAuthStore } from '../store/authStore';
 
 const api = axios.create({
-  baseURL: 'https://ns-sae-x12-back.labs.iut-larochelle.fr',
+  baseURL: 'https://ns-sae-x12-back-preprod.labs.iut-larochelle.fr',
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json'
