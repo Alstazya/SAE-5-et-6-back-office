@@ -10,6 +10,6 @@ RUN npm run build
 FROM nginx:stable-alpine AS production
 COPY --from=build /app/dist /usr/share/nginx/html
 COPY nginx.conf /etc/nginx/sites-available/back-office
-RUN sudo ln -s /etc/nginx/sites-available/back-office /etc/nginx/sites-enabled/
+COPY nginx.conf /etc/nginx/sites-enabled/back-office
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
