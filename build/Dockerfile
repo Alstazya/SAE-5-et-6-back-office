@@ -1,9 +1,9 @@
 # Build Stage
 FROM node:22.13.1 AS build
 WORKDIR /app
-COPY package*.json ./
+COPY ../back-office/package*.json ./
 RUN npm install
-COPY . .
+COPY ../back-office .
 RUN npm run build
  
 # Production Stage
