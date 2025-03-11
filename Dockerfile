@@ -7,8 +7,8 @@ COPY ./back-office/* .
 RUN npm run build
 
 # Production Stage
-FROM nginx:stable-alpine AS production
-COPY --from=build /app/dist /usr/share/nginx/html
+FROM forge-registry.iut-larochelle.fr/nginx/nginx-1.23.3 AS production
+COPY --from=build /app/dist /var/www/html
 COPY nginx.conf /etc/nginx/sites-available/back-office
 COPY nginx.conf /etc/nginx/sites-enabled/back-office
 EXPOSE 80
