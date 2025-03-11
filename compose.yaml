@@ -4,7 +4,7 @@ services:
   app:
     build:
       context: .
-      dockerfile: ./Dockerfile
+      dockerfile: ./build/Dockerfile
     container_name: ${COMPOSE_PROJECT_NAME}-app
     volumes:
       - ./back-office:/app/app
