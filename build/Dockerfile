@@ -1,13 +1,19 @@
-# Build Stage
-FROM node:22.13.1 AS build
-WORKDIR /app
-COPY ./back-office/package*.json ./
+FROM node:22.13.1
+
+# Login to container as root user
+USER root
+
+ENV NODE_ENV=DEV
+
+WORKDIR /app/app
+
+COPY ./back-office/* /app/app
+
+
+RUN groupmod -g 1001 node \
+  && usermod -u 1001 -g 1001 node
+
 RUN npm install
-COPY ./back-office .
-RUN npm run build
- 
-# Production Stage
-FROM nginx:stable-alpine AS production
-COPY --from=build /app/build /usr/share/nginx/html
-EXPOSE 80
-CMD ["nginx", "-g", "daemon off;"]
+
+CMD ["npm", "run", "dev"]
+EXPOSE 5173
