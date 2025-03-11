@@ -1,0 +1,51 @@
+variables:
+  CI_COMMIT_SHA : $CI_COMMIT_SHA
+  KUBE_CONTEXT: labs-iut-info/labsagent:labsagentiut
+  KUBECTL: "kubectl --insecure-skip-tls-verify"
+  K8S_NAMESPACE: ns-sae5-x12
+  ENVIRONMENT: prod
+  CI_DEBUG_SERVICES: "true"
+
+.kube-context:
+  before_script:
+  - if [ -n "$KUBE_CONTEXT" ]; then kubectl config use-context "$KUBE_CONTEXT"; fi
+
+stages:
+ - build
+ - deploy
+
+build:
+  stage: build
+  image: docker
+  tags:
+    - docker
+  before_script:
+    - docker login -u $CI_REGISTRY_USER -p $CI_JOB_TOKEN $CI_REGISTRY
+    - docker info
+  script:
+    - docker build -t $CI_REGISTRY/ns-sae5-x12/back-office:$CI_COMMIT_SHA .
+    - docker push $CI_REGISTRY/ns-sae5-x12/back-office:$CI_COMMIT_SHA
+  only:
+    - main
+    - release
+
+deploy:
+  stage: deploy
+  extends: [.kube-context]
+  tags :
+    - docker
+  environment:
+    name: production
+    url: https://ns-sae-x12-back.labs.iut-larochelle.fr/
+  image: roffe/kubectl:v1.13.0
+  script:
+    - if ! $KUBECTL get ns | grep $K8S_NAMESPACE ; then $KUBECTL create namespace $K8S_NAMESPACE ; fi
+    - $KUBECTL delete --ignore-not-found=true secret gitlab-auth --namespace=ns-sae5-x12
+    - $KUBECTL create secret docker-registry gitlab-auth --docker-server=https://forge-registry.iut-larochelle.fr/ --docker-username=$CI_REGISTRY_USER --docker-password=$CI_JOB_TOKEN --namespace=$K8S_NAMESPACE
+    - $KUBECTL delete --ignore-not-found=true -f k8s/back-office
+    - cat k8s/back-office/dep-sae5-bo.yaml | envsubst | $KUBECTL apply -f -
+    - cat k8s/back-office/svc-sae5-bo.yaml | $KUBECTL apply -f -
+    - cat k8s/back-office/ing-sae5-bo.yaml | $KUBECTL apply -f -
+  only:
+    - main
+    - release
